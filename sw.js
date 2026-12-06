@@ -1,5 +1,5 @@
 // Offline cache: app shell first, fonts cached as they load.
-var CACHE = "flip7-v20";
+var CACHE = "flip7-v21";
 var SHELL = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png", "icons/maskable-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

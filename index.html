@@ -416,6 +416,10 @@ table.hist.fit { table-layout: fixed; }
 .pct-val { flex: 1; min-width: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--teal); }
 .pct-sum { margin: 8px 2px 0; font-size: .85rem; font-weight: 700; color: var(--teal); min-height: 2.4em; }
 .pct-sum.bad { color: var(--flame); }
+.tie-box { background: var(--deep); border-radius: var(--r); padding: 10px; display: grid; gap: 8px; }
+.tie-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.tie-seg button { min-width: 0; height: 40px; padding: 0 4px; font-size: .85rem; }
+.tie-note { margin: 0 2px; color: var(--muted); font-size: .82rem; min-height: 3.6em; }
 .pr-note { color: var(--muted); font-size: .85rem; margin: 12px 2px 0; }
 .pr-pot { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin: 0 2px 12px; }
 .pr-pot b { color: var(--cream); }
@@ -670,6 +674,14 @@ table.hist.fit { table-layout: fixed; }
     for (var pos = 2; pos <= N; pos++) a.push(pos === 2 ? 0 : pos === N ? 2 : 1);
     return a;
   }
+  // How ties between paying players are settled: "avg" (Reparten), "best" (Mejor puesto), "worst" (Peor puesto).
+  var TIES = [["avg", "Reparten"], ["best", "Mejor puesto"], ["worst", "Peor puesto"]];
+  function tieMode() { var t = payRules.tie; return t === "best" || t === "worst" ? t : "avg"; }
+  function tieText(t) {
+    return t === "best" ? "Los empatados pagan lo del mejor puesto que ocupan, salvo los empatados en el último, que pagan lo del último."
+      : t === "worst" ? "Los empatados pagan lo del peor puesto que ocupan."
+      : "Se suma lo de los puestos que ocupan y se divide entre ellos, así el pozo no cambia (7.º x1 y 8.º x2 empatados pagan x1,5 cada uno).";
+  }
   function multsFor(N) {
     var m = payRules[N];
     return m && m.length === N - 1 ? ordered(m) : defaultMults(N);
@@ -722,29 +734,50 @@ table.hist.fit { table-layout: fixed; }
   function payouts(tIn) {
     var t = tIn || totals();
     var N = state.players.length;
-    return calcPay(state.players.map(function (p) { return { id: p.id, total: t[p.id] }; }), state.bet || 0, multsFor(N), pctsFor(N));
+    return calcPay(state.players.map(function (p) { return { id: p.id, total: t[p.id] }; }), state.bet || 0, multsFor(N), pctsFor(N), tieMode());
   }
   // 1st takes the pot; everyone else pays mults[position] times the bet.
-  // Ties: tied for 1st split the pot. Tied players take the better position,
-  // except a group tied for last, who all pay what the last place pays.
-  // If everyone except the winner is tied, they all pay the bet once.
-  function calcPay(rows, B, mults, pcts) {
+  // Ties (tie "avg", games from 2026-12-06 on): players tied outside the winners split what all the
+  // positions they share pay, so the pot is the same as with no tie (7.º x1 + 8.º x2 tied = x1.5 each).
+  // A tie that reaches a Cobra position collects instead. Tied for 1st split the pot.
+  // Tie "worst": everyone tied pays what the worst of their positions pays.
+  // Tie "best" (and older games with no tie field): the old rule below.
+  // Older games (no tie field) keep the old rule: tied players take the better position, tied for last
+  // pay the last, and if all but the winner are tied they each pay the bet once.
+  function calcPay(rows, B, mults, pcts, tie) {
     if (!B || !rows.length) return null;
     var r = rows.slice().sort(function (a, b) { return b.total - a.total; });
     var N = r.length, top = r[0].total, min = r[N - 1].total;
     if (!mults || mults.length !== N - 1) mults = defaultMults(N);
     var res = {}, pot = 0, winners = [];
-    var others = r.filter(function (x) { return x.total !== top; });
-    var allTied = others.length > 1 && others.every(function (x) { return x.total === others[0].total; }) && mults.indexOf(COBRA) < 0;
-    r.forEach(function (row) {
-      if (row.total === top) { winners.push(row.id); return; }
-      var pos = 1 + r.filter(function (x) { return x.total > row.total; }).length;
-      var mult = allTied ? 1 : mults[pos - 2] === COBRA ? COBRA : row.total === min ? mults[N - 2] : mults[pos - 2];
-      if (mult === COBRA) { winners.push(row.id); return; }
-      var pay = B * mult;
-      res[row.id] = { pay: pay };
-      pot += pay;
-    });
+    if (tie === "avg" || tie === "worst") {
+      var i = 0;
+      while (i < N) {
+        var j = i; while (j + 1 < N && r[j + 1].total === r[i].total) j++;
+        var grp = r.slice(i, j + 1);
+        if (i === 0 || mults[(tie === "worst" ? j : i) - 1] === COBRA) grp.forEach(function (x) { winners.push(x.id); });
+        else {
+          var sum = 0;
+          if (tie === "worst") sum = mults[j - 1] * grp.length;
+          else for (var q = i; q <= j; q++) sum += mults[q - 1];
+          var each = splitBy(B * sum, grp.map(function () { return 1; }));
+          grp.forEach(function (x, k) { res[x.id] = { pay: each[k] }; pot += each[k]; });
+        }
+        i = j + 1;
+      }
+    } else {
+      var others = r.filter(function (x) { return x.total !== top; });
+      var allTied = others.length > 1 && others.every(function (x) { return x.total === others[0].total; }) && mults.indexOf(COBRA) < 0;
+      r.forEach(function (row) {
+        if (row.total === top) { winners.push(row.id); return; }
+        var pos = 1 + r.filter(function (x) { return x.total > row.total; }).length;
+        var mult = allTied ? 1 : mults[pos - 2] === COBRA ? COBRA : row.total === min ? mults[N - 2] : mults[pos - 2];
+        if (mult === COBRA) { winners.push(row.id); return; }
+        var pay = B * mult;
+        res[row.id] = { pay: pay };
+        pot += pay;
+      });
+    }
     // Winners take the winning slots in order (1st, then each Cobra position). Tied winners share their slots evenly.
     var c = cobranOf([COBRA].concat(mults));
     if (!pcts || pcts.length !== c) pcts = equalPcts(c);
@@ -760,7 +793,7 @@ table.hist.fit { table-layout: fixed; }
     return { by: res, pot: pot };
   }
   function gameNet(g) {
-    var po = calcPay(Object.keys(g.totals).map(function (id) { return { id: id, total: g.totals[id] }; }), g.bet || 0, g.mults, g.pcts);
+    var po = calcPay(Object.keys(g.totals).map(function (id) { return { id: id, total: g.totals[id] }; }), g.bet || 0, g.mults, g.pcts, g.tie);
     var net = {};
     Object.keys(g.totals).forEach(function (id) { var x = po ? po.by[id] : null; net[id] = x ? (x.win != null ? x.win : -x.pay) : 0; });
     return net;
@@ -777,7 +810,7 @@ table.hist.fit { table-layout: fixed; }
   function finishGame() {
     if (!state.rounds.length) return;
     var t = totals(), r = ranked(t), po = payouts(t), top = r[0].total;
-    var g = { at: new Date().toISOString(), rounds: state.rounds.length, totals: {}, names: {}, net: {}, winners: [], pot: po ? po.pot : 0, bet: state.bet || 0, mults: multsFor(state.players.length), pcts: pctsFor(state.players.length) };
+    var g = { at: new Date().toISOString(), rounds: state.rounds.length, totals: {}, names: {}, net: {}, winners: [], pot: po ? po.pot : 0, bet: state.bet || 0, mults: multsFor(state.players.length), pcts: pctsFor(state.players.length), tie: tieMode() };
     state.players.forEach(function (p, i) {
       g.totals[p.id] = t[p.id]; g.names[p.id] = nameOf(p, i);
       if (t[p.id] === top) g.winners.push(p.id);
@@ -1196,6 +1229,10 @@ table.hist.fit { table-layout: fixed; }
         '</div></div>';
     }
     h += '</div>';
+    var tm = tieMode();
+    h += '<h2 class="board-title" style="margin-top:20px">Empates</h2><div class="tie-box"><div class="seg tie-seg" role="group" aria-label="Empates">' +
+      TIES.map(function (t) { return '<button data-act="pay-tie" data-t="' + t[0] + '" aria-pressed="' + (tm === t[0]) + '">' + t[1] + '</button>'; }).join("") +
+      '</div><p class="tie-note">' + tieText(tm) + '</p></div>';
     if (c > 1) {
       var P = pctsFor(N), cash = splitBy(pot, P), sum = P.reduce(function (a, b) { return a + b; }, 0);
       var wpos = vals.map(function (v, i) { return v === COBRA ? i + 1 : 0; }).filter(Boolean);
@@ -1208,7 +1245,7 @@ table.hist.fit { table-layout: fixed; }
       });
       h += '</div><p class="pct-sum num' + (sum === 100 ? '' : ' bad') + '">' + (sum === 100 ? 'Suma 100%' : 'Suma ' + sum + '%. Tiene que dar 100%, mientras tanto se reparte en proporción.') + '</p>';
     }
-    h += '<p class="pr-note">Cada puesto paga igual o más que el de arriba: si cambiás uno, los demás se acomodan solos. Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último.</p>';
+    h += '<p class="pr-note">Cada puesto paga igual o más que el de arriba: si cambiás uno, los demás se acomodan solos. Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si empatan en la punta, se reparten el pozo.</p>';
     h += '</div></div><div class="screen-foot"><div class="row">' + (isDefaultMults(N) ? '' : '<button class="cta secondary wide" data-act="pay-reset">Regla de la casa</button>') + '<button class="cta" data-act="close-pay">Listo</button></div></div></div>';
     return h;
   }
@@ -1221,7 +1258,7 @@ table.hist.fit { table-layout: fixed; }
       '<h4>La ronda</h4><ul><li>En tu turno pedís otra carta o te plantás.</li><li>Si te sale un número <b>repetido, te pasás</b> y hacés 0 esa ronda.</li><li><b>Vida Extra:</b> descartás el repetido junto con la Vida Extra y seguís.</li><li><b>Bloqueo:</b> quien lo recibe queda plantado con lo que tenga.</li><li><b>Saca Tres:</b> quien la recibe da vuelta 3 cartas seguidas.</li><li>La ronda termina cuando todos se plantaron o se pasaron, o cuando alguien junta <b>7 números distintos</b>.</li></ul>' +
       '<h4>Puntaje de la ronda</h4><ol><li>Sumás tus cartas de número.</li><li>Con <b>x2</b> duplicás esa suma (solo los números).</li><li>Sumás los modificadores +2 a +10.</li><li>Si juntaste <b>7 números distintos</b> sumás <b>+15</b>.</li></ol>' +
       '<p class="ex">Ejemplo: 3 + 5 + 9 = 17 · con x2 son 34 · con +4 son <b>38</b>.</p>' +
-      '<h4>La apuesta</h4><p>Cada uno pone la misma plata. Con ' + state.players.length + ' jugadores: el 1.º cobra el pozo · ' + paySummary(state.players.length) + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último. Se cambia en el menú, en Reglas de pago.</p>' +
+      '<h4>La apuesta</h4><p>Cada uno pone la misma plata. Con ' + state.players.length + ' jugadores: el 1.º cobra el pozo · ' + paySummary(state.players.length) + '. Empates entre los que pagan: ' + tieText(tieMode()) + ' Si empatan en la punta, se reparten el pozo. Se cambia en el menú, en Reglas de pago.</p>' +
       '<h4>Cómo usar el contador</h4><p>Al cerrar cada ronda, escribí el total de cada jugador. Si alguien se pasó, tocá <b>Se pasó</b> y le queda 0.</p>' +
       '</div></div></div>';
   }
@@ -1432,6 +1469,12 @@ table.hist.fit { table-layout: fixed; }
         var qs = document.querySelector(".screen-body"), qst = qs ? qs.scrollTop : 0;
         save(); render();
         var qs2 = document.querySelector(".screen-body"); if (qs2) qs2.scrollTop = qst;
+        return;
+      case "pay-tie":
+        payRules.tie = el.dataset.t; savePay();
+        var ts = document.querySelector(".screen-body"), tst = ts ? ts.scrollTop : 0;
+        save(); render();
+        var ts2 = document.querySelector(".screen-body"); if (ts2) ts2.scrollTop = tst;
         return;
       case "pay-reset": delete payRules[state.players.length]; delete payRules["pct" + state.players.length]; savePay(); break;
       case "close-players":
