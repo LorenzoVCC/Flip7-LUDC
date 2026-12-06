@@ -710,7 +710,14 @@ table.hist.fit { table-layout: fixed; }
   function cobranOf(vals) { return vals.filter(function (v) { return v === COBRA; }).length; }
   // Share of the pot for each winning position, in %, top to bottom. Saved per number of players.
   function equalPcts(c) { var a = [], b = Math.floor(100 / c / 10) * 10; for (var i = 0; i < c; i++) a.push(b); for (var k = 0, left = 100 - b * c; left > 0; k = (k + 1) % c, left -= 10) a[k] += 10; return a; }
-  function pctsFor(N) { var c = cobranOf(allVals(N)), p = payRules["pct" + N]; return p && p.length === c ? p.slice() : equalPcts(c); }
+  function pctsFor(N) { var c = cobranOf(allVals(N)), p = payRules["pct" + N]; return p && p.length === c ? fixPcts(p) : equalPcts(c); }
+  // Shares never grow going down (1st gets the most) and never add up to more than 100%.
+  function fixPcts(p) {
+    var a = p.map(function (v) { return Math.max(0, Math.min(100, Math.round(v / 10) * 10)); }).sort(function (x, y) { return y - x; });
+    var sum = a.reduce(function (x, y) { return x + y; }, 0);
+    for (var i = a.length - 1; sum > 100 && i >= 0; ) { if (a[i] > 0) { a[i] -= 10; sum -= 10; } else i--; }
+    return a.sort(function (x, y) { return y - x; });
+  }
   // Split amount by weights; leftover pesos go to the first ones.
   function splitBy(amount, w) {
     var S = w.reduce(function (a, b) { return a + b; }, 0);
@@ -1241,9 +1248,9 @@ table.hist.fit { table-layout: fixed; }
         h += '<div class="pct-card"><div class="pct-top"><span class="rank num">' + ord(pos) + '</span><span class="pct-amt num">' + (B ? money(cash[k]) : '') + '</span></div><div class="pct-ctl">' +
           '<button class="pct-btn" data-act="pay-pct" data-k="' + k + '" data-d="-10" aria-label="Menos para el ' + ord(pos) + '"' + (P[k] <= 0 ? ' disabled' : '') + '>−</button>' +
           '<b class="pct-val num">' + P[k] + '%</b>' +
-          '<button class="pct-btn" data-act="pay-pct" data-k="' + k + '" data-d="10" aria-label="Más para el ' + ord(pos) + '"' + (P[k] >= 100 ? ' disabled' : '') + '>+</button></div></div>';
+          '<button class="pct-btn" data-act="pay-pct" data-k="' + k + '" data-d="10" aria-label="Más para el ' + ord(pos) + '"' + (sum + 10 > 100 || (k > 0 && P[k] + 10 > P[k - 1]) ? ' disabled' : '') + '>+</button></div></div>';
       });
-      h += '</div><p class="pct-sum num' + (sum === 100 ? '' : ' bad') + '">' + (sum === 100 ? 'Suma 100%' : 'Suma ' + sum + '%. Tiene que dar 100%, mientras tanto se reparte en proporción.') + '</p>';
+      h += '</div><p class="pct-sum num' + (sum === 100 ? '' : ' bad') + '">' + (sum === 100 ? 'Suma 100%' : 'Suma ' + sum + '%. Falta repartir ' + (100 - sum) + '%, mientras tanto se reparte en proporción.') + '</p>';
     }
     h += '<p class="pr-note">Cada puesto paga igual o más que el de arriba: si cambiás uno, los demás se acomodan solos. Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si empatan en la punta, se reparten el pozo.</p>';
     h += '</div></div><div class="screen-foot"><div class="row">' + (isDefaultMults(N) ? '' : '<button class="cta secondary wide" data-act="pay-reset">Regla de la casa</button>') + '<button class="cta" data-act="close-pay">Listo</button></div></div></div>';
@@ -1464,7 +1471,10 @@ table.hist.fit { table-layout: fixed; }
         return;
       case "pay-pct":
         var qN = state.players.length, qp = pctsFor(qN), qk = +el.dataset.k;
-        qp[qk] = Math.max(0, Math.min(100, Math.round((qp[qk] + (+el.dataset.d)) / 10) * 10));
+        var qsum = qp.reduce(function (a, b) { return a + b; }, 0), qd = +el.dataset.d;
+        if (qd > 0 && (qsum + qd > 100 || (qk > 0 && qp[qk] + qd > qp[qk - 1]))) return;
+        qp[qk] = Math.max(0, qp[qk] + qd);
+        for (var qi = qk + 1; qi < qp.length; qi++) if (qp[qi] > qp[qk]) qp[qi] = qp[qk];
         payRules["pct" + qN] = qp; savePay();
         var qs = document.querySelector(".screen-body"), qst = qs ? qs.scrollTop : 0;
         save(); render();
