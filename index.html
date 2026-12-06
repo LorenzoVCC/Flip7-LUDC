@@ -2,7 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0B132B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 body{margin:0;font:14px system-ui,sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
-html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 </style>
 <title>Flip 7</title>
@@ -349,6 +349,108 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 .badge.first { background: var(--gold); color: var(--ink); }
 .badge.last { background: var(--flame); color: #fff; }
 .hist-note { color: var(--muted); font-size: .8rem; margin: 8px 2px 0; }
+.rt { background: var(--deep); border-radius: var(--r); padding: 4px 10px; }
+.rt-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(58,80,107,.45); }
+.rt-row:last-child { border-bottom: 0; }
+.rt-name { flex: none; width: 62px; min-height: 30px; display: flex; align-items: center; font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rt-cells { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(31px, 1fr)); gap: 2px; }
+.rt-c { height: 30px; display: grid; place-items: center; border-radius: 8px; font-size: .85rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+.rt-c:active { background: var(--deep-2); }
+.rt-head .rt-name, .rt-head .rt-c { color: var(--muted); font-weight: 500; font-size: .75rem; }
+.rt-head { border-bottom-color: var(--slate); }
+.rt-c.bust { color: var(--flame); font-weight: 700; }
+.rt-c.r-top { color: #4ADE80; font-weight: 700; }
+.rt-c.r-low { color: #FF6B6B; font-weight: 700; }
+/* Rounds table always fits the screen width: no sideways scroll, columns shrink with more players. */
+.hist-wrap.fit { overflow-x: hidden; }
+table.hist.fit { table-layout: fixed; }
+.hist.fit col.c-n { width: 26px; }
+.hist.fit col.c-e { width: 22px; }
+.hist.fit th, .hist.fit td { padding: 11px 2px; text-align: center; overflow: hidden; text-overflow: clip; }
+.hist.fit th:first-child, .hist.fit td:first-child { padding-left: 8px; text-align: left; }
+.hist.fit td.edit { padding-right: 6px; }
+.hist.fit.sm td { font-size: .85rem; }
+.hist.fit.sm th { font-size: .7rem; }
+.hist.fit.xs td { font-size: .74rem; padding: 10px 1px; }
+.hist.fit.xs th { font-size: .62rem; padding: 10px 1px; letter-spacing: -.02em; }
+.hist.fit.xxs td { font-size: .6rem; padding: 9px 0; letter-spacing: -.03em; }
+.hist.fit.xxs th { font-size: .5rem; padding: 9px 0; }
+.hist.fit.xxs col.c-n { width: 20px; }
+.hist.fit.xxs col.c-e { width: 14px; }
+.rank { flex: none; width: 28px; height: 28px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: var(--muted); }
+.rank.is-top { color: var(--gold); }
+/* Payout rules */
+.pay-sum { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--slate); }
+.pay-sum .ps-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pay-sum .ps-head span { color: var(--muted); font-size: .9rem; }
+.ps-list { display: grid; gap: 4px; }
+.ps-row { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--ink); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ps-row .ps-pos { flex: 1; min-width: 0; color: var(--cream); font-weight: 700; white-space: nowrap; }
+.ps-row .ps-what { flex: none; color: var(--muted); font-weight: 700; text-align: right; }
+.ps-row .ps-what.ps-win { color: var(--teal); }
+.ps-row .ps-what.ps-x1 { color: var(--cream); }
+.ps-row .ps-what.ps-x2 { color: var(--flame); }
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.screen.slide { animation: slide-in .38s cubic-bezier(.2,.9,.3,1) both; box-shadow: -12px 0 32px rgba(0,0,0,.35); }
+.screen.slide.still { animation: none; }
+.screen.slide.out { animation: slide-out .28s cubic-bezier(.5,0,.8,.4) both; pointer-events: none; }
+.pay-sum button { flex: none; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--ink); color: var(--teal); font-weight: 700; font-size: .9rem; }
+.pr-list { display: grid; gap: 8px; }
+.pr-row { display: flex; align-items: center; gap: 10px; background: var(--deep); border-radius: var(--r); padding: 8px 10px 8px 12px; min-height: 56px; }
+.pr-row .rank { width: 34px; color: var(--cream); }
+.pr-row .pr-fixed { flex: 1; color: var(--teal); font-weight: 700; }
+.pr-row .seg { flex: 1; display: grid; grid-template-columns: 1.1fr 1.25fr 1fr 1fr 1fr; gap: 4px; }
+.pr-row .seg button { min-width: 0; height: 40px; padding: 0 2px; font-size: .78rem; line-height: 1.05; }
+.pr-row .seg button.m1[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
+.pr-row .seg button.m0[aria-pressed="true"] { background: var(--slate); color: var(--cream); }
+.pr-row .seg button.m2[aria-pressed="true"], .pr-row .seg button.m3[aria-pressed="true"] { background: var(--flame); color: #fff; }
+.pct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pct-card { background: var(--deep); border-radius: var(--r); padding: 8px 10px 10px; display: grid; gap: 6px; }
+.pct-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; height: 22px; }
+.pct-top .rank { width: auto; height: auto; color: var(--cream); font-size: 1rem; }
+.pct-amt { color: var(--muted); font-weight: 700; font-size: .85rem; }
+.pct-ctl { display: flex; align-items: center; gap: 6px; }
+.pct-btn { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--ink); color: var(--cream); font-size: 1.25rem; font-weight: 700; display: grid; place-items: center; }
+.pct-btn:disabled { color: var(--slate); }
+.pct-val { flex: 1; min-width: 0; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--teal); }
+.pct-sum { margin: 8px 2px 0; font-size: .85rem; font-weight: 700; color: var(--teal); min-height: 2.4em; }
+.pct-sum.bad { color: var(--flame); }
+.pr-note { color: var(--muted); font-size: .85rem; margin: 12px 2px 0; }
+.pr-pot { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin: 0 2px 12px; }
+.pr-pot b { color: var(--cream); }
+/* Session games, one card per game */
+.games { display: grid; gap: 12px; }
+.gt { background: var(--deep); border-radius: var(--r); padding: 4px 14px; }
+.gt-row { display: flex; align-items: center; gap: 10px; min-height: 46px; border-bottom: 1px solid rgba(58,80,107,.45); font-variant-numeric: tabular-nums; }
+.gt-row:last-child { border-bottom: 0; }
+.gt-head { min-height: 34px; color: var(--muted); font-size: .78rem; border-bottom-color: var(--slate); }
+.gt-rank { flex: none; width: 24px; font-family: var(--font-display); font-weight: 800; color: var(--muted); }
+.gt-rank.is-top { color: var(--gold); }
+.gt-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.gt-head .gt-name { font-weight: 400; }
+.gt-wins { flex: none; width: 64px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+.gt-money { flex: none; width: 96px; text-align: right; font-weight: 700; }
+.gt-head .gt-wins, .gt-head .gt-money { font-family: var(--font-body); font-size: .78rem; font-weight: 400; }
+.gt-money.pos { color: var(--teal); }
+.gt-money.neg { color: var(--flame); }
+.game-card { background: var(--deep); border-radius: var(--r); padding: 12px 14px 6px; }
+.game-card .g-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--slate); }
+.game-card .g-head strong { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; }
+.game-card .g-head span { color: var(--muted); font-size: .82rem; }
+.g-row { display: flex; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid rgba(58,80,107,.45); font-variant-numeric: tabular-nums; }
+.g-row:last-child { border-bottom: 0; }
+.g-row.g-cols { min-height: 30px; color: var(--muted); font-size: .78rem; border-bottom-color: var(--slate); }
+.g-row.g-cols span { font-weight: 400; font-family: var(--font-body); color: var(--muted); }
+.g-row .rank { width: 24px; font-size: .95rem; }
+.g-row .g-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.g-row.gwin .g-name { color: var(--gold); font-weight: 700; }
+.g-row .g-pts { flex: none; width: 46px; text-align: right; font-weight: 700; }
+.g-row .g-money { flex: none; width: 78px; text-align: right; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.g-row .g-money.g-total { font-weight: 800; padding-left: 8px; border-left: 1px solid rgba(58,80,107,.6); align-self: stretch; display: flex; align-items: center; justify-content: flex-end; width: 86px; }
+.g-row.g-cols .g-total { justify-content: flex-end; }
+.g-row .g-money.pos { color: var(--teal); }
+.g-row .g-money.neg { color: var(--flame); }
 
 
 .hist td.r-top { color: #4ADE80; font-weight: 700; }
@@ -364,11 +466,12 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 .sheet .menu-item:nth-of-type(3) { animation-delay: .24s; }
 .sheet .menu-item:nth-of-type(4) { animation-delay: .30s; }
 .sheet .menu-item:nth-of-type(5) { animation-delay: .36s; }
+.sheet .menu-item:nth-of-type(6) { animation-delay: .42s; }
 .home.still .pc { animation: none; }
 .sheet-back.still, .sheet-back.still .sheet, .sheet-back.still .menu-item { animation: none; }
 
 /* Round v2 */
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 14px; scrollbar-width: none; }
+.chips { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 6px 6px 14px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%); }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--deep); border: 2px solid var(--slate); color: var(--muted); font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
 .chip.done { background: var(--teal); border-color: var(--teal); color: var(--ink); }
@@ -459,6 +562,11 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 <script>
 (function () {
   "use strict";
+  // No pinch zoom: only the viewport tag. Nothing here may touch scrolling.
+  (function () {
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+  })();
   var KEY = "contador-flip7-v1";
   var MODS = [2, 4, 6, 8, 10];
 
@@ -548,43 +656,97 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
   }
 
   function money(n) { return "$" + Math.round(n).toLocaleString("es-AR"); }
-  function betRulesHtml(B) {
-    if (!B) return '<li>Sin apuesta. Dejalo en 0 si juegan por los puntos nomás.</li>';
-    return '<li>1.º se lleva el pozo</li><li>2.º no paga</li><li>Del 3.º al anteúltimo pagan <b>' + money(B) + '</b></li><li>El último paga <b>' + money(B * 2) + '</b></li>';
+
+  // ---------- payout rules ----------
+  // For N players, mults[k] is how many bets position k+2 pays (2nd, 3rd ... last).
+  // Saved per number of players, apart from the session, so it survives "Cerrar sesión".
+  var PAYKEY = "contador-flip7-pagos";
+  var payRules = (function () { try { return JSON.parse(localStorage.getItem(PAYKEY)) || {}; } catch (e) { return {}; } })();
+  function savePay() { try { localStorage.setItem(PAYKEY, JSON.stringify(payRules)); } catch (e) {} }
+  // House rule: 2nd pays nothing, 3rd..second-to-last pay the bet, last pays double. With 2 players the loser pays the bet.
+  function defaultMults(N) {
+    if (N <= 2) return [1];
+    var a = [];
+    for (var pos = 2; pos <= N; pos++) a.push(pos === 2 ? 0 : pos === N ? 2 : 1);
+    return a;
   }
-  // Payment per player from the current standings.
-  // Ties share the better position (1, 2, 2, 4). With 2 players the loser pays the base bet.
+  function multsFor(N) {
+    var m = payRules[N];
+    return m && m.length === N - 1 ? m.slice() : defaultMults(N);
+  }
+  function isDefaultMults(N) { return multsFor(N).join() === defaultMults(N).join(); }
+  function ord(n) { return n + ".º"; }
+  // -1 = Cobra (shares the pot with 1st), 0 = No paga, n = pays n bets.
+  var COBRA = -1;
+  function multLabel(m) { return m === COBRA ? "Cobra" : m ? "x" + m : "No paga"; }
+  function allVals(N) { return [COBRA].concat(multsFor(N)); }
+  function potOf(vals, B) { return vals.reduce(function (a, v) { return a + (v > 0 ? v : 0); }, 0) * B; }
+  function cobranOf(vals) { return vals.filter(function (v) { return v === COBRA; }).length; }
+  // Share of the pot for each winning position, in %, top to bottom. Saved per number of players.
+  function equalPcts(c) { var a = [], b = Math.floor(100 / c / 10) * 10; for (var i = 0; i < c; i++) a.push(b); for (var k = 0, left = 100 - b * c; left > 0; k = (k + 1) % c, left -= 10) a[k] += 10; return a; }
+  function pctsFor(N) { var c = cobranOf(allVals(N)), p = payRules["pct" + N]; return p && p.length === c ? p.slice() : equalPcts(c); }
+  // Split amount by weights; leftover pesos go to the first ones.
+  function splitBy(amount, w) {
+    var S = w.reduce(function (a, b) { return a + b; }, 0);
+    if (!S) w = w.map(function () { return 1; }), S = w.length;
+    var out = w.map(function (x) { return Math.floor(amount * x / S); });
+    var left = amount - out.reduce(function (a, b) { return a + b; }, 0);
+    for (var i = 0; left > 0 && i < out.length; i++, left--) out[i]++;
+    return out;
+  }
+  // "2.º No paga · 3.º al 8.º x1 · 9.º y 10.º x2"
+  function paySummary(N) {
+    var m = multsFor(N), parts = [], k = 0;
+    while (k < m.length) {
+      var j = k; while (j + 1 < m.length && m[j + 1] === m[k]) j++;
+      var a = k + 2, b = j + 2;
+      parts.push((a === b ? ord(a) : b === a + 1 ? ord(a) + " y " + ord(b) : ord(a) + " al " + ord(b)) + " " + multLabel(m[k]));
+      k = j + 1;
+    }
+    return parts.join(" · ");
+  }
   function payouts(tIn) {
     var t = tIn || totals();
-    return calcPay(state.players.map(function (p) { return { id: p.id, total: t[p.id] }; }), state.bet || 0);
+    var N = state.players.length;
+    return calcPay(state.players.map(function (p) { return { id: p.id, total: t[p.id] }; }), state.bet || 0, multsFor(N), pctsFor(N));
   }
-  // House rule: 1st takes the pot, 2nd pays nothing, 3rd..second-to-last pay B, last pays 2B.
-  // Ties: tied for 1st split the pot. Tied for last all pay 2B.
-  // If everyone except the winner is tied, they all pay B. With 2 players the loser pays B.
-  function calcPay(rows, B) {
+  // 1st takes the pot; everyone else pays mults[position] times the bet.
+  // Ties: tied for 1st split the pot. Tied players take the better position,
+  // except a group tied for last, who all pay what the last place pays.
+  // If everyone except the winner is tied, they all pay the bet once.
+  function calcPay(rows, B, mults, pcts) {
     if (!B || !rows.length) return null;
     var r = rows.slice().sort(function (a, b) { return b.total - a.total; });
     var N = r.length, top = r[0].total, min = r[N - 1].total;
+    if (!mults || mults.length !== N - 1) mults = defaultMults(N);
     var res = {}, pot = 0, winners = [];
     var others = r.filter(function (x) { return x.total !== top; });
-    var allTied = others.length > 1 && others.every(function (x) { return x.total === others[0].total; });
-    var second = others.length ? others[0].total : null;
+    var allTied = others.length > 1 && others.every(function (x) { return x.total === others[0].total; }) && mults.indexOf(COBRA) < 0;
     r.forEach(function (row) {
       if (row.total === top) { winners.push(row.id); return; }
-      var pay;
-      if (N === 2 || allTied) pay = B;
-      else if (row.total === min) pay = B * 2;
-      else if (row.total === second) pay = 0;
-      else pay = B;
+      var pos = 1 + r.filter(function (x) { return x.total > row.total; }).length;
+      var mult = allTied ? 1 : mults[pos - 2] === COBRA ? COBRA : row.total === min ? mults[N - 2] : mults[pos - 2];
+      if (mult === COBRA) { winners.push(row.id); return; }
+      var pay = B * mult;
       res[row.id] = { pay: pay };
       pot += pay;
     });
-    var share = Math.floor(pot / winners.length), extra = pot - share * winners.length;
-    winners.forEach(function (id, k) { res[id] = { win: share + (k < extra ? 1 : 0) }; });
+    // Winners take the winning slots in order (1st, then each Cobra position). Tied winners share their slots evenly.
+    var c = cobranOf([COBRA].concat(mults));
+    if (!pcts || pcts.length !== c) pcts = equalPcts(c);
+    var tot = {}; r.forEach(function (x) { tot[x.id] = x.total; });
+    var w = winners.map(function (id, k) { return k < pcts.length ? pcts[k] : 0; });
+    var wg = winners.map(function (id) {
+      var same = [], sum = 0;
+      winners.forEach(function (o, k) { if (tot[o] === tot[id]) { same.push(k); sum += w[k]; } });
+      return sum / same.length;
+    });
+    var amt = splitBy(pot, wg);
+    winners.forEach(function (id, k) { res[id] = { win: amt[k] }; });
     return { by: res, pot: pot };
   }
   function gameNet(g) {
-    var po = calcPay(Object.keys(g.totals).map(function (id) { return { id: id, total: g.totals[id] }; }), g.bet || 0);
+    var po = calcPay(Object.keys(g.totals).map(function (id) { return { id: id, total: g.totals[id] }; }), g.bet || 0, g.mults, g.pcts);
     var net = {};
     Object.keys(g.totals).forEach(function (id) { var x = po ? po.by[id] : null; net[id] = x ? (x.win != null ? x.win : -x.pay) : 0; });
     return net;
@@ -601,7 +763,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
   function finishGame() {
     if (!state.rounds.length) return;
     var t = totals(), r = ranked(t), po = payouts(t), top = r[0].total;
-    var g = { at: new Date().toISOString(), rounds: state.rounds.length, totals: {}, names: {}, net: {}, winners: [], pot: po ? po.pot : 0, bet: state.bet || 0 };
+    var g = { at: new Date().toISOString(), rounds: state.rounds.length, totals: {}, names: {}, net: {}, winners: [], pot: po ? po.pot : 0, bet: state.bet || 0, mults: multsFor(state.players.length), pcts: pctsFor(state.players.length) };
     state.players.forEach(function (p, i) {
       g.totals[p.id] = t[p.id]; g.names[p.id] = nameOf(p, i);
       if (t[p.id] === top) g.winners.push(p.id);
@@ -645,9 +807,19 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
   }
 
   // ---------- render ----------
-  var homeShown = false, homeSnap = null, menuShown = false;
+  var homeShown = false, homeSnap = null, menuShown = false, payShown = false;
+  var payClosing = null;
+  function closeSlide(sel, key) {
+    var sc = document.querySelector(sel);
+    if (!sc || payClosing) { ui[key] = false; return; }
+    sc.classList.add('out');
+    payClosing = setTimeout(function () { payClosing = null; ui[key] = false; save(); render(); }, 270);
+  }
+  function closePay() { closeSlide('.pay-screen', 'pay'); }
+  var detShown = false;
   function render() {
     var keepScroll = document.querySelector(".screen-body");
+    var oldChips = document.querySelector(".chips"), chipsLeft = oldChips ? oldChips.scrollLeft : 0;
     var sTop = keepScroll ? keepScroll.scrollTop : 0;
     var h = "";
     var still = state.phase === "home" && homeShown;
@@ -660,12 +832,26 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
     if (ui.round) h += renderRound();
     if (ui.rules) h += renderRules();
     if (ui.players) h += renderPlayers();
+    var pStill = ui.pay && payShown; payShown = !!ui.pay;
+    if (ui.pay) h += renderPayRules(pStill);
+    var dStill = ui.details && detShown; detShown = !!ui.details;
+    if (ui.details) h += renderDetails(dStill);
     var mStill = ui.menu && menuShown; menuShown = !!ui.menu;
     if (ui.menu) h += renderMenu(mStill);
     if (ui.win) h += renderWin();
     app.innerHTML = h;
     var nb = document.querySelector(".screen-body");
     if (nb && keepScroll) nb.scrollTop = sTop;
+    // Player chips: keep where the row was, then slide so the current player sits in the middle.
+    var nc = document.querySelector(".chips");
+    if (nc) {
+      nc.scrollLeft = chipsLeft;
+      var cc = nc.querySelector(".chip.cur");
+      if (cc) {
+        var to = Math.max(0, cc.offsetLeft - (nc.clientWidth - cc.offsetWidth) / 2);
+        if (Math.abs(to - nc.scrollLeft) > 1) { try { nc.scrollTo({ left: to, behavior: oldChips ? "smooth" : "auto" }); } catch (e) { nc.scrollLeft = to; } }
+      }
+    }
     if (ui.win) confetti();
   }
 
@@ -715,46 +901,20 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
     if (final && state.rounds.length) h += '<div class="empty-note" style="margin-bottom:12px">La partida en juego no terminó, así que no entra en las cuentas.</div>';
     h += '<div class="meta-line"><span>' + fmtDate(state.sessionAt) + '</span><span class="num">' + G + (G === 1 ? ' partida' : ' partidas') + '</span></div>';
     if (final && hasBet) h += renderSettle(ppl, true);
-    h += '<h2 class="board-title"' + (final && hasBet ? ' style="margin-top:24px"' : '') + '>Tabla general</h2>';
+    h += '<div class="section-title board-title"' + (final && hasBet ? ' style="margin-top:24px"' : ' style="margin-top:6px"') + '><span>Tabla general</span>' + (G ? '<button data-act="open-details">Ver detalles</button>' : '') + '</div>';
     if (!G) {
       h += '<div class="empty-note">Todavía no terminó ninguna partida. Cuando alguien gane, la partida se suma acá con sus puntos y su plata.</div>';
     } else {
-      var vals = ppl.map(function (o) { return hasBet ? o.net : o.wins; });
-      var max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
-      h += '<div class="board">';
-      ppl.forEach(function (o, i) {
-        var v = hasBet ? o.net : o.wins;
-        var badge = "";
-        h += '<div class="s-row"><div class="s-name"><strong>' + esc(o.name) + '</strong><span class="num">' + o.wins + (o.wins === 1 ? ' ganada' : ' ganadas') + ' · ' + o.pts + ' pts</span></div>' + badge +
-          '<span class="s-total num' + (hasBet ? (o.net > 0 ? " pos" : o.net < 0 ? " neg" : "") : "") + (hasBet ? " money-total" : "") + '">' + (hasBet ? signedMoney(o.net) : o.wins) + '</span></div>';
+      // One table, ranked by games won (then money, then points).
+      var sorted = ppl.slice().sort(function (a, b) { return b.wins - a.wins || b.net - a.net || b.pts - a.pts; });
+      h += '<div class="gt"><div class="gt-row gt-head"><span class="gt-rank">#</span><span class="gt-name">Jugador</span><span class="gt-wins">Ganadas</span>' + (hasBet ? '<span class="gt-money">Plata</span>' : '<span class="gt-money">Puntos</span>') + '</div>';
+      sorted.forEach(function (o) {
+        var rank = 1 + sorted.filter(function (x) { return x.wins > o.wins; }).length;
+        h += '<div class="gt-row"><span class="gt-rank num' + (rank === 1 && o.wins ? " is-top" : "") + '">' + rank + '</span><span class="gt-name">' + esc(o.name) + '</span><span class="gt-wins num">' + o.wins + '</span>' +
+          (hasBet ? '<span class="gt-money num' + (o.net > 0 ? " pos" : o.net < 0 ? " neg" : "") + '">' + signedMoney(o.net) + '</span>' : '<span class="gt-money num">' + o.pts + '</span>') + '</div>';
       });
       h += '</div>';
       if (hasBet && !final) h += renderSettle(ppl, false);
-      if (false) {
-        var tr = settle(ppl);
-        h += '<h2 class="board-title" style="margin-top:24px">Cuentas</h2>';
-        if (!tr.length) h += '<div class="empty-note">Están todos a mano.</div>';
-        else {
-          h += '<div class="settle">';
-          tr.forEach(function (t) { h += '<div class="settle-row"><span><b>' + esc(t.from) + '</b> le paga a <b>' + esc(t.to) + '</b></span><span class="num">' + money(t.v) + '</span></div>'; });
-          h += '</div>';
-        }
-      }
-      h += '<h2 class="board-title" style="margin-top:24px">Partidas</h2><div class="hist-wrap"><table class="hist"><thead><tr><th>#</th>' + (hasBet ? '<th>Apuesta</th>' : '');
-      ppl.forEach(function (o) { h += '<th>' + esc(o.name.slice(0, 3).toUpperCase()) + '</th>'; });
-      h += '</tr></thead><tbody>';
-      for (var k = 0; k < G; k++) {
-        var g = state.games[k];
-        h += '<tr class="static"><td>' + (k + 1) + '</td>' + (hasBet ? '<td class="bet-col">' + (g.bet ? money(g.bet) : '–') + '</td>' : '');
-        var gn = gameNet(g);
-        ppl.forEach(function (o) {
-          if (!(o.id in g.totals)) { h += '<td>–</td>'; return; }
-          var w = g.winners.indexOf(o.id) >= 0;
-          h += '<td class="' + (w ? "gwin" : "") + '">' + g.totals[o.id] + (g.bet ? '<small class="' + (gn[o.id] > 0 ? "pos" : gn[o.id] < 0 ? "neg" : "") + '">' + signedMoney(gn[o.id]) + '</small>' : "") + '</td>';
-        });
-        h += '</tr>';
-      }
-      h += '</tbody></table></div>';
     }
     h += '</div>';
     if (final) {
@@ -764,6 +924,32 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
     } else {
       h += '<div class="dock"><div class="dock-inner"><button class="cta" data-act="back-game">' + (state.rounds.length ? 'Volver a la partida' : 'Nueva partida ' + (G + 1)) + '</button></div></div>';
     }
+    return h;
+  }
+  function renderDetails(still) {
+    var ppl = sessionPeople(), G = state.games.length;
+    var hasBet = state.games.some(function (g) { return g.bet; });
+    var h = '<div class="screen slide details-screen' + (still ? ' still' : '') + '" role="dialog" aria-label="Resultados de cada partida"><div class="screen-head"><div class="row"><button class="icon-btn" data-act="close-details" aria-label="Volver">' + ICON.back + '</button><h2>Partidas</h2>' + '<button class="icon-btn" data-act="go-home" aria-label="Ir al inicio">' + ICON.home + '</button>' + '</div></div>';
+    h += '<div class="screen-body"><div class="inner"><div class="games">';
+    var run = {}; // money each player has piled up so far, game by game
+    for (var k = 0; k < G; k++) {
+      var g = state.games[k];
+      var gn = gameNet(g);
+      Object.keys(g.totals).forEach(function (id) { run[id] = (run[id] || 0) + (gn[id] || 0); });
+      var ids = Object.keys(g.totals).sort(function (a, b) { return g.totals[b] - g.totals[a]; });
+      h += '<div class="game-card"><div class="g-head"><strong>Partida ' + (k + 1) + '</strong><span class="num">' + (g.bet ? 'Apuesta ' + money(g.bet) + ' · ' : '') + g.rounds + (g.rounds === 1 ? ' ronda' : ' rondas') + '</span></div>' +
+        '<div class="g-row g-cols"><span class="rank">#</span><span class="g-name">Jugador</span><span class="g-pts">Puntos</span>' + (hasBet ? '<span class="g-money">Plata P' + (k + 1) + '</span><span class="g-money g-total">Total</span>' : '') + '</div>';
+      ids.forEach(function (id) {
+        var rank = 1 + ids.filter(function (x) { return g.totals[x] > g.totals[id]; }).length;
+        var w = g.winners.indexOf(id) >= 0;
+        var nm = (ppl.find(function (o) { return o.id === id; }) || {}).name || g.names[id];
+        h += '<div class="g-row' + (w ? " gwin" : "") + '"><span class="rank num' + (w ? " is-top" : "") + '">' + rank + '</span><span class="g-name">' + esc(nm) + '</span><span class="g-pts num">' + g.totals[id] + '</span>' +
+          (hasBet ? '<span class="g-money num' + (gn[id] > 0 ? " pos" : gn[id] < 0 ? " neg" : "") + '">' + (g.bet ? signedMoney(gn[id]) : '–') + '</span>' +
+            '<span class="g-money g-total num' + (run[id] > 0 ? " pos" : run[id] < 0 ? " neg" : "") + '">' + signedMoney(run[id]) + '</span>' : '') + '</div>';
+      });
+      h += '</div>';
+    }
+    h += '</div></div></div></div>';
     return h;
   }
   function renderSettle(ppl, big) {
@@ -792,7 +978,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       '</div></div>';
     var B = state.bet || 0;
     h += '<div class="bet-box"><div class="head"><label for="bet-input">Apuesta por persona</label>' +
-      '<div class="money"><span>$</span><input id="bet-input" class="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="' + (B || "") + '" aria-label="Apuesta por persona en pesos"></div></div>' + '</div>';
+      '<div class="money"><span>$</span><input id="bet-input" class="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="' + (B || "") + '" aria-label="Apuesta por persona en pesos"></div></div>' + paySumHtml() + '</div>';
     h += '</section></div>';
     h += '<div class="dock"><div class="dock-inner"><button class="cta" data-act="start">Empezar partida</button></div></div>';
     return h;
@@ -819,17 +1005,22 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       (state.bet ? '<span class="num" id="bet-label">Apuesta ' + money(state.bet) + '</span>' : '<span class="num" id="bet-label">Meta ' + state.target + '</span>') + '</div>';
     if (!played) {
       h += '<div class="bet-box" style="margin:0 0 14px"><div class="head"><label for="bet-input">Apuesta de esta partida</label>' +
-        '<div class="money"><span>$</span><input id="bet-input" class="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="' + (state.bet || "") + '" aria-label="Apuesta de esta partida en pesos"></div></div></div>';
+        '<div class="money"><span>$</span><input id="bet-input" class="num" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" value="' + (state.bet || "") + '" aria-label="Apuesta de esta partida en pesos"></div></div>' + paySumHtml() + '</div>';
     }
     h += '<h2 class="board-title">Partida ' + (state.games.length + 1) + '</h2><div class="board">';
-    state.players.forEach(function (p, i) {
+    // Ranked by total, 1st on top. Equal totals keep the seating order and share the position.
+    var order = state.players.map(function (p, i) { return { p: p, i: i }; });
+    if (played) order.sort(function (a, b) { return t[b.p.id] - t[a.p.id] || a.i - b.i; });
+    order.forEach(function (o) {
+      var p = o.p, i = o.i;
       var tot = t[p.id];
+      var rank = 1 + vals.filter(function (v) { return v > tot; }).length;
       var badge = "";
-      if (showBadges && tot === max) badge = '<span class="badge first" aria-label="Primero">1</span>';
-      else if (showBadges && tot === min) badge = '<span class="badge last" aria-label="Último">Úl</span>';
+      if (showBadges && tot === min && tot !== max) badge = '<span class="badge last" aria-label="Último">Úl</span>';
       var le = lastRound ? lastRound.entries[p.id] : null;
       var sub = le ? (le.bust ? "Se pasó la última" : "+" + score(le) + " la última") : "";
       h += '<button class="s-row' + (showBadges && tot === max ? " is-first" : "") + '"' + (played ? ' data-act="edit-player" data-i="' + i + '" aria-label="Corregir puntaje de ' + esc(nameOf(p, i)) + '"' : "") + '>' +
+        '<span class="rank num' + (played && rank === 1 ? " is-top" : "") + '">' + (played ? rank : i + 1) + '</span>' +
         '<div class="s-name"><strong>' + esc(nameOf(p, i)) + '</strong>' + (sub ? '<span class="num">' + sub + '</span>' : "") + '</div>' +
         badge + '<span class="s-total num">' + tot + '</span></button>';
     });
@@ -837,27 +1028,28 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
 
     if (played) {
       h += '<div class="section-title"><span>Rondas</span><button data-act="undo">Borrar última</button></div>';
-      h += '<div class="hist-wrap"><table class="hist"><thead><tr><th>#</th>';
-      var ini = initialsMap();
-      state.players.forEach(function (p, i) { h += '<th>' + esc(ini[i]) + '</th>'; });
-      h += '<th></th></tr></thead><tbody>';
-      for (var k = 0; k < played; k++) {
-        var rd = state.rounds[k];
-        h += '<tr data-act="edit-round" data-i="' + k + '"><td>' + (k + 1) + '</td>';
+      // One row per player (same order as the standings), rounds left to right.
+      // Round cells wrap onto a new line instead of scrolling sideways; every row wraps the same way.
+      var rx = state.rounds.map(function (rd) {
         var rv = state.players.map(function (p) { var e = rd.entries[p.id]; return e && !e.bust ? score(e) : null; }).filter(function (v) { return v !== null; });
-        var rmax = Math.max.apply(null, rv), rmin = Math.min.apply(null, rv);
-        state.players.forEach(function (p) {
-          var e = rd.entries[p.id];
-          if (!e) h += '<td>–</td>';
-          else if (e.bust) h += '<td class="bust">0</td>';
-          else {
-            var sc = score(e), cl = rmax !== rmin ? (sc === rmax ? ' class="r-top"' : sc === rmin ? ' class="r-low"' : "") : "";
-            h += '<td' + cl + '>' + sc + '</td>';
-          }
-        });
-        h += '<td class="edit">✎</td></tr>';
-      }
-      h += '</tbody></table></div><p class="hist-note">Tocá un jugador para corregir su puntaje de la última ronda, o una ronda para corregirla entera.</p>';
+        return { max: Math.max.apply(null, rv), min: Math.min.apply(null, rv) };
+      });
+      h += '<div class="rt"><div class="rt-row rt-head"><span class="rt-name">Ronda</span><div class="rt-cells">';
+      for (var k = 0; k < played; k++) h += '<span class="rt-c" data-act="edit-round" data-i="' + k + '">' + (k + 1) + '</span>';
+      h += '</div></div>';
+      order.forEach(function (o) {
+        var p = o.p;
+        h += '<div class="rt-row"><span class="rt-name">' + esc(nameOf(p, o.i)) + '</span><div class="rt-cells">';
+        for (var k = 0; k < played; k++) {
+          var e = state.rounds[k].entries[p.id];
+          if (!e) { h += '<span class="rt-c" data-act="edit-round" data-i="' + k + '">–</span>'; continue; }
+          var sc = score(e), x = rx[k];
+          var cl = e.bust ? " bust" : x.max !== x.min ? (sc === x.max ? " r-top" : sc === x.min ? " r-low" : "") : "";
+          h += '<span class="rt-c num' + cl + '" data-act="edit-round" data-i="' + k + '">' + (e.bust ? 0 : sc) + '</span>';
+        }
+        h += '</div></div>';
+      });
+      h += '</div><p class="hist-note">Tocá un número de ronda o un puntaje para corregir esa ronda.</p>';
     }
     h += '</div>';
     h += '<div class="dock"><div class="dock-inner">' + (state.wonAt != null ? '<button class="cta" data-act="show-win">Terminar partida</button>' : '<button class="cta" data-act="new-round">Cargar ronda ' + (played + 1) + '</button>') + '</div></div>';
@@ -926,6 +1118,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
         :
         (state.phase === "session" ? '<button class="menu-item" data-act="back-game">' + ICON.back + (state.rounds.length ? 'Volver a la partida' : 'Nueva partida') + '</button>' : '<button class="menu-item" data-act="go-session">' + ICON.trophy + 'Ver sesión</button>') +
         '<button class="menu-item" data-act="open-players">' + ICON.users + 'Editar jugadores</button>' +
+        '<button class="menu-item" data-act="open-pay">' + ICON.book + 'Reglas de pago</button>' +
         (state.rounds.length && state.phase === "game" ? '<button class="menu-item" data-act="undo">' + ICON.undo + 'Borrar la última ronda</button>' : "") +
         (state.rounds.length && state.phase === "game" ? '<button class="menu-item" data-act="ask-newgame">' + ICON.replay + 'Reiniciar partida</button>' : "") +
         '<button class="menu-item danger" data-act="final-session">' + ICON.close + 'Finalizar sesión</button>') +
@@ -946,6 +1139,66 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
     return h;
   }
 
+  // Grouped rows: "1.º  Cobra el pozo", "2.º y 3.º  No paga", "4.º al 8.º  Paga x1 · $1.000"...
+  function payGroups(N) {
+    var m = allVals(N), P = pctsFor(N), c = cobranOf(m), B = state.bet || 0;
+    var cash = splitBy(potOf(m, B), P), ci = 0;
+    var items = m.map(function (v) { if (v === COBRA) { var k = ci++; return { m: v, pct: c > 1 ? P[k] : 100, amt: cash[k] }; } return { m: v, amt: B * v }; });
+    var out = [], k = 0;
+    while (k < items.length) {
+      var j = k; while (j + 1 < items.length && items[j + 1].m === items[k].m && items[j + 1].pct === items[k].pct) j++;
+      var a = k + 1, b = j + 1;
+      out.push({ label: a === b ? ord(a) : b === a + 1 ? ord(a) + " y " + ord(b) : ord(a) + " al " + ord(b), m: items[k].m, pct: items[k].pct, amt: items[k].amt, n: b - a + 1, c: c });
+      k = j + 1;
+    }
+    return out;
+  }
+  function payListHtml() {
+    var N = state.players.length, B = state.bet || 0;
+    var h = "";
+    payGroups(N).forEach(function (g) {
+      var txt, cls;
+      if (g.m === COBRA) { cls = " ps-win"; txt = (g.c > 1 ? (g.n > 1 ? "Cobran " : "Cobra ") + g.pct + "%" + (g.n > 1 ? " c/u" : "") : "Cobra el pozo") + (B ? " · " + money(g.amt) : ""); }
+      else if (!g.m) { cls = ""; txt = "No paga"; }
+      else { cls = g.m > 1 ? " ps-x2" : " ps-x1"; txt = "Paga" + (g.m > 1 ? " x" + g.m : "") + (B ? " · " + money(B * g.m) : ""); }
+      h += '<div class="ps-row"><span class="ps-pos">' + g.label + '</span><span class="ps-what num' + cls + '">' + txt + '</span></div>';
+    });
+    return h;
+  }
+  function paySumHtml() {
+    return '<div class="pay-sum"><div class="ps-head"><span>Reglas de pago</span><button data-act="open-pay">Cambiar</button></div><div class="ps-list" id="ps-list">' + payListHtml() + '</div></div>';
+  }
+  function renderPayRules(still) {
+    var N = state.players.length, m = multsFor(N), B = state.bet || 0;
+    var vals = [COBRA].concat(m), pot = potOf(vals, B), c = cobranOf(vals);
+    var h = '<div class="screen slide pay-screen' + (still ? ' still' : '') + '" role="dialog" aria-label="Reglas de pago"><div class="screen-head"><div class="row"><button class="icon-btn" data-act="close-pay" aria-label="Volver">' + ICON.back + '</button><h2>Reglas de pago</h2>' + '<button class="icon-btn" data-act="go-home" aria-label="Ir al inicio">' + ICON.home + '</button>' + '</div></div>';
+    h += '<div class="screen-body"><div class="inner">';
+    h += '<div class="pr-pot"><span>Con <b class="num">' + N + '</b> jugadores</span><span>' + (B ? 'Pozo <b class="num">' + money(pot) + '</b>' + '' : 'Cuánto paga cada puesto, en apuestas') + '</span></div>';
+    h += '<div class="pr-list"><div class="pr-row"><span class="rank num">1.º</span><span class="pr-fixed">' + (c > 1 ? 'Cobra parte del pozo' : 'Cobra el pozo') + '</span></div>';
+    for (var pos = 2; pos <= N; pos++) {
+      var cur = m[pos - 2];
+      h += '<div class="pr-row"><span class="rank num">' + ord(pos) + '</span><div class="seg" role="group" aria-label="Cuánto paga el ' + ord(pos) + '">' +
+        [COBRA, 0, 1, 2, 3].map(function (v) { return '<button class="' + (v === COBRA ? 'mc' : 'm' + v) + '" data-act="pay-mult" data-pos="' + pos + '" data-m="' + v + '" aria-pressed="' + (cur === v) + '">' + multLabel(v) + '</button>'; }).join("") +
+        '</div></div>';
+    }
+    h += '</div>';
+    if (c > 1) {
+      var P = pctsFor(N), cash = splitBy(pot, P), sum = P.reduce(function (a, b) { return a + b; }, 0);
+      var wpos = vals.map(function (v, i) { return v === COBRA ? i + 1 : 0; }).filter(Boolean);
+      h += '<h2 class="board-title" style="margin-top:20px">Reparto del pozo</h2><div class="pct-grid">';
+      wpos.forEach(function (pos, k) {
+        h += '<div class="pct-card"><div class="pct-top"><span class="rank num">' + ord(pos) + '</span><span class="pct-amt num">' + (B ? money(cash[k]) : '') + '</span></div><div class="pct-ctl">' +
+          '<button class="pct-btn" data-act="pay-pct" data-k="' + k + '" data-d="-10" aria-label="Menos para el ' + ord(pos) + '"' + (P[k] <= 0 ? ' disabled' : '') + '>−</button>' +
+          '<b class="pct-val num">' + P[k] + '%</b>' +
+          '<button class="pct-btn" data-act="pay-pct" data-k="' + k + '" data-d="10" aria-label="Más para el ' + ord(pos) + '"' + (P[k] >= 100 ? ' disabled' : '') + '>+</button></div></div>';
+      });
+      h += '</div><p class="pct-sum num' + (sum === 100 ? '' : ' bad') + '">' + (sum === 100 ? 'Suma 100%' : 'Suma ' + sum + '%. Tiene que dar 100%, mientras tanto se reparte en proporción.') + '</p>';
+    }
+    h += '<p class="pr-note">Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último.</p>';
+    h += '</div></div><div class="screen-foot"><div class="row">' + (isDefaultMults(N) ? '' : '<button class="cta secondary wide" data-act="pay-reset">Regla de la casa</button>') + '<button class="cta" data-act="close-pay">Listo</button></div></div></div>';
+    return h;
+  }
+
   function renderRules() {
     return '<div class="screen" role="dialog" aria-label="Reglas"><div class="screen-head"><div class="row"><button class="icon-btn" data-act="close-rules" aria-label="Cerrar">' + ICON.close + '</button><h2>Reglas</h2></div></div>' +
       '<div class="screen-body"><div class="inner rules">' +
@@ -954,7 +1207,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       '<h4>La ronda</h4><ul><li>En tu turno pedís otra carta o te plantás.</li><li>Si te sale un número <b>repetido, te pasás</b> y hacés 0 esa ronda.</li><li><b>Vida Extra:</b> descartás el repetido junto con la Vida Extra y seguís.</li><li><b>Bloqueo:</b> quien lo recibe queda plantado con lo que tenga.</li><li><b>Saca Tres:</b> quien la recibe da vuelta 3 cartas seguidas.</li><li>La ronda termina cuando todos se plantaron o se pasaron, o cuando alguien junta <b>7 números distintos</b>.</li></ul>' +
       '<h4>Puntaje de la ronda</h4><ol><li>Sumás tus cartas de número.</li><li>Con <b>x2</b> duplicás esa suma (solo los números).</li><li>Sumás los modificadores +2 a +10.</li><li>Si juntaste <b>7 números distintos</b> sumás <b>+15</b>.</li></ol>' +
       '<p class="ex">Ejemplo: 3 + 5 + 9 = 17 · con x2 son 34 · con +4 son <b>38</b>.</p>' +
-      '<h4>La apuesta</h4><p>Cada uno pone la misma plata. Al terminar: el 1.º se lleva el pozo, el 2.º no paga, del 3.º al anteúltimo pagan la apuesta y el último paga el doble. Si hay empate, los empatados quedan en el mejor puesto. Con 2 jugadores, el que pierde paga la apuesta.</p>' +
+      '<h4>La apuesta</h4><p>Cada uno pone la misma plata. Con ' + state.players.length + ' jugadores: el 1.º cobra el pozo · ' + paySummary(state.players.length) + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último. Se cambia en el menú, en Reglas de pago.</p>' +
       '<h4>Cómo usar el contador</h4><p>Al cerrar cada ronda, escribí el total de cada jugador. Si alguien se pasó, tocá <b>Se pasó</b> y le queda 0.</p>' +
       '</div></div></div>';
   }
@@ -969,7 +1222,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
     h += '<h2>' + names.join(" y ") + '</h2><span class="score num">' + top + ' puntos · ' + state.rounds.length + ' rondas</span>';
     var po = payouts();
     if (po) h += '<span class="eyebrow" style="margin-top:14px">Pozo ' + money(po.pot) + '</span>';
-    h += '<ol>' + r.map(function (x, i) { return '<li><span>' + (i + 1) + '. ' + esc(nameOf(x.p, state.players.indexOf(x.p))) + payChip(po, x.p.id) + '</span><b>' + x.total + '</b></li>'; }).join("") + '</ol>';
+    h += '<ol>' + r.map(function (x, i) { return '<li><span>' + (1 + r.filter(function (y) { return y.total > x.total; }).length) + '. ' + esc(nameOf(x.p, state.players.indexOf(x.p))) + payChip(po, x.p.id) + '</span><b>' + x.total + '</b></li>'; }).join("") + '</ol>';
     h += '<div class="actions"><button class="cta" data-act="next-game">Siguiente partida</button><button class="btn" data-act="win-session">Ver tabla general</button><button class="btn ghost" data-act="close-win">Volver, me equivoqué en algo</button></div></div>';
     return h;
   }
@@ -1085,6 +1338,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       state.bet = digits ? parseInt(digits, 10) : 0; save();
       var bl = document.getElementById("bet-label");
       if (bl) bl.textContent = state.bet ? "Apuesta " + money(state.bet) : "Meta " + state.target;
+      var psl = document.getElementById("ps-list"); if (psl) psl.innerHTML = payListHtml();
     } else if (t.classList.contains("rinput")) {
       var d = t.value.replace(/[^0-9]/g, "").slice(0, 3);
       if (d !== t.value) t.value = d;
@@ -1142,6 +1396,30 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       case "menu": ui.menu = true; ui.confirm = null; break;
       case "close-menu": ui.menu = false; ui.confirm = null; break;
       case "open-players": ui.players = true; ui.menu = false; break;
+      case "open-pay": syncNames(); ui.pay = true; ui.menu = false; ui.confirm = null; break;
+      case "close-pay": closePay(); return;
+      case "open-details": ui.details = true; ui.menu = false; break;
+      case "close-details": closeSlide('.details-screen', 'details'); return;
+      case "pay-mult":
+        var pN = state.players.length, pm = multsFor(pN);
+        var pc0 = cobranOf([COBRA].concat(pm));
+        pm[+el.dataset.pos - 2] = +el.dataset.m;
+        payRules[pN] = pm;
+        if (cobranOf([COBRA].concat(pm)) !== pc0) delete payRules["pct" + pN];
+        savePay();
+        var ps = document.querySelector(".screen-body"), pst = ps ? ps.scrollTop : 0;
+        save(); render();
+        var ps2 = document.querySelector(".screen-body"); if (ps2) ps2.scrollTop = pst;
+        return;
+      case "pay-pct":
+        var qN = state.players.length, qp = pctsFor(qN), qk = +el.dataset.k;
+        qp[qk] = Math.max(0, Math.min(100, Math.round((qp[qk] + (+el.dataset.d)) / 10) * 10));
+        payRules["pct" + qN] = qp; savePay();
+        var qs = document.querySelector(".screen-body"), qst = qs ? qs.scrollTop : 0;
+        save(); render();
+        var qs2 = document.querySelector(".screen-body"); if (qs2) qs2.scrollTop = qst;
+        return;
+      case "pay-reset": delete payRules[state.players.length]; delete payRules["pct" + state.players.length]; savePay(); break;
       case "close-players":
         syncNames(); state.players.forEach(function (p, i) { if (!p.name.trim()) p.name = nameOf(p, i); });
         ui.players = false; break;
@@ -1256,7 +1534,7 @@ table.hist { border-collapse: collapse; width: 100%; font-variant-numeric: tabul
       return;
     }
     if (ev.key !== "Escape") return;
-    if (ui.menu) ui.menu = false; else if (ui.rules) ui.rules = false; else if (ui.players) ui.players = false; else if (ui.round) ui.round = null; else if (ui.win) ui.win = null; else return;
+    if (ui.menu) ui.menu = false; else if (ui.details) ui.details = false; else if (ui.pay) ui.pay = false; else if (ui.rules) ui.rules = false; else if (ui.players) ui.players = false; else if (ui.round) ui.round = null; else if (ui.win) ui.win = null; else return;
     render();
   });
 
