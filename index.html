@@ -672,7 +672,21 @@ table.hist.fit { table-layout: fixed; }
   }
   function multsFor(N) {
     var m = payRules[N];
-    return m && m.length === N - 1 ? m.slice() : defaultMults(N);
+    return m && m.length === N - 1 ? ordered(m) : defaultMults(N);
+  }
+  // A worse position never pays less than a better one (Cobra < No paga < x1 < x2 < x3), so Cobra
+  // can only sit right after 1st. Fixes saved rules that were out of order by raising the ones below.
+  function ordered(m) {
+    var out = [], hi = COBRA;
+    m.forEach(function (v) { hi = Math.max(hi, v); out.push(hi); });
+    return out;
+  }
+  // Setting one position moves its neighbours instead of refusing the tap: above it nothing pays more, below it nothing pays less.
+  function setMult(m, k, v) {
+    m = m.slice(); m[k] = v;
+    for (var i = 0; i < k; i++) if (m[i] > v) m[i] = v;
+    for (var j = k + 1; j < m.length; j++) if (m[j] < v) m[j] = v;
+    return m;
   }
   function isDefaultMults(N) { return multsFor(N).join() === defaultMults(N).join(); }
   function ord(n) { return n + ".º"; }
@@ -1194,7 +1208,7 @@ table.hist.fit { table-layout: fixed; }
       });
       h += '</div><p class="pct-sum num' + (sum === 100 ? '' : ' bad') + '">' + (sum === 100 ? 'Suma 100%' : 'Suma ' + sum + '%. Tiene que dar 100%, mientras tanto se reparte en proporción.') + '</p>';
     }
-    h += '<p class="pr-note">Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último.</p>';
+    h += '<p class="pr-note">Cada puesto paga igual o más que el de arriba: si cambiás uno, los demás se acomodan solos. Cobra: se reparte el pozo entre el 1.º y los que cobran, según el %. x1 es la apuesta, x2 el doble. Se guarda en este teléfono para cuando vuelvan a ser ' + N + '. Si hay empate, los empatados quedan en el mejor puesto, salvo los empatados en el último, que pagan lo del último.</p>';
     h += '</div></div><div class="screen-foot"><div class="row">' + (isDefaultMults(N) ? '' : '<button class="cta secondary wide" data-act="pay-reset">Regla de la casa</button>') + '<button class="cta" data-act="close-pay">Listo</button></div></div></div>';
     return h;
   }
@@ -1403,7 +1417,7 @@ table.hist.fit { table-layout: fixed; }
       case "pay-mult":
         var pN = state.players.length, pm = multsFor(pN);
         var pc0 = cobranOf([COBRA].concat(pm));
-        pm[+el.dataset.pos - 2] = +el.dataset.m;
+        pm = setMult(pm, +el.dataset.pos - 2, +el.dataset.m);
         payRules[pN] = pm;
         if (cobranOf([COBRA].concat(pm)) !== pc0) delete payRules["pct" + pN];
         savePay();
